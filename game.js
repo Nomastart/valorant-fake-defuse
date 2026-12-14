@@ -43,6 +43,9 @@
     btnStartStory: document.getElementById("btn-start-story"),
     btnStartEndless: document.getElementById("btn-start-endless"),
     btnRules: document.getElementById("btn-rules"),
+    btnBgm: document.getElementById("btn-bgm"),
+    bgmIcon: document.getElementById("bgm-icon"),
+    bgmVolume: document.getElementById("bgm-volume"),
     btnSound: document.getElementById("btn-sound"),
     soundIcon: document.getElementById("sound-icon"),
     btnHome: document.getElementById("btn-home"),
@@ -115,7 +118,19 @@
   /* ==================== 初始化与事件绑定 ==================== */
   function init() {
     renderStageSelector();
+    syncAudioUI();
     bindEvents();
+  }
+
+  function syncAudioUI() {
+    const sfxOn = SoundFX.isEnabled();
+    const bgmOn = SoundFX.isBgmEnabled();
+    const volPct = Math.round(SoundFX.getBgmVolume() * 100);
+    el.soundIcon.textContent = sfxOn ? "🔊" : "🔇";
+    el.btnSound.classList.toggle("muted", !sfxOn);
+    el.bgmIcon.textContent = bgmOn ? "🎵" : "🔕";
+    el.btnBgm.classList.toggle("muted", !bgmOn);
+    el.bgmVolume.value = String(bgmOn ? volPct : 0);
   }
 
   function loadSave() {
@@ -168,9 +183,32 @@
       }
     });
 
+    // 首次用户交互自动解锁并播放背景音乐
+    const unlockOnce = () => {
+      SoundFX.unlockBgm();
+      window.removeEventListener("pointerdown", unlockOnce);
+      window.removeEventListener("keydown", unlockOnce);
+    };
+    window.addEventListener("pointerdown", unlockOnce, { passive: true });
+    window.addEventListener("keydown", unlockOnce, { passive: true });
+
+    el.btnBgm.addEventListener("click", () => {
+      SoundFX.toggleBgm();
+      syncAudioUI();
+    });
+
+    el.bgmVolume.addEventListener("input", (e) => {
+      const val = Number(e.target.value) / 100;
+      SoundFX.setBgmVolume(val);
+      if (val === 0 && SoundFX.isBgmEnabled()) {
+        SoundFX.toggleBgm();
+      }
+      syncAudioUI();
+    });
+
     el.btnSound.addEventListener("click", () => {
-      const on = SoundFX.toggle();
-      el.soundIcon.textContent = on ? "🔊" : "🔇";
+      SoundFX.toggle();
+      syncAudioUI();
     });
 
     el.btnHome.addEventListener("click", () => {

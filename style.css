@@ -183,7 +183,40 @@ html, body {
 
 .utility-actions {
   display: flex;
+  align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+}
+
+.bgm-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-panel-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 2px 8px 2px 2px;
+}
+
+.bgm-toggle-btn {
+  border: none;
+  background: transparent;
+  padding: 3px 6px;
+}
+
+.bgm-toggle-btn:hover {
+  transform: none;
+}
+
+.bgm-slider {
+  width: 58px;
+  height: 4px;
+  accent-color: var(--accent-cyan);
+  cursor: pointer;
+}
+
+.util-btn.muted {
+  opacity: 0.55;
 }
 
 .util-btn {
