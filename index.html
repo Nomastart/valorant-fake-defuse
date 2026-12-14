@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>最后 7 秒：假拆大师 | 无畏契约残局心理战</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 全屏特效层：闪光致盲 / 受击红闪 / 漫画台词冲击 -->
+    <div id="fx-flash" class="fx-overlay fx-flash"></div>
+    <div id="fx-damage" class="fx-overlay fx-damage"></div>
+    <div id="fx-comic-banner" class="fx-comic-banner hidden">
+      <div class="comic-banner-inner">
+        <span id="comic-banner-tag" class="comic-tag">MIND READ!</span>
+        <h2 id="comic-banner-text" class="comic-text">经典钓鱼执法！</h2>
+      </div>
+    </div>
+
+    <!-- 顶部全局工具栏 -->
+    <header class="top-utility-bar">
+      <div class="brand-badge">
+        <span class="brand-dot"></span>
+        <span class="brand-name">VALO // 最后7秒：假拆大师</span>
+      </div>
+      <div class="utility-actions">
+        <button id="btn-rules" class="util-btn" title="查看克制关系">
+          <span>?</span> 克制图鉴
+        </button>
+        <button id="btn-sound" class="util-btn" title="开关音效">
+          <span id="sound-icon">🔊</span> 音效
+        </button>
+        <button id="btn-home" class="util-btn hidden" title="返回主页">
+          ⌂ 选关
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 1. 标题与选关界面 ==================== -->
+    <section id="screen-title" class="screen screen-title active">
+      <div class="title-hero">
+        <div class="hero-kicker">#无畏契约大发明家 · 残局心理博弈</div>
+        <h1 class="hero-title">
+          <span class="title-accent">最后 7 秒</span>
+          <span class="title-main">假拆大师</span>
+        </h1>
+        <p class="hero-subtitle">
+          不用练枪，纯靠演技！观察掩体后敌人的微表情与心理独白，<br />
+          在 <strong>硬拆 / 假拆 / 抓人 / 闪光</strong> 中把对手玩弄于股掌之间。
+        </p>
+
+        <div class="quick-triangle">
+          <div class="tri-chip tri-fake">🎭 假拆 <span>克</span> 冲出来打</div>
+          <div class="tri-chip tri-stick">🔧 硬拆 <span>克</span> 苟着不动</div>
+          <div class="tri-chip tri-peek">👁️ 抓人 <span>克</span> 探头偷看</div>
+          <div class="tri-chip tri-flash">🔦 闪光 <span>每局1次王牌</span></div>
+        </div>
+
+        <div class="hero-cta-row">
+          <button id="btn-start-story" class="btn-primary btn-lg">
+            ▶ 开始闯关（5大残局对手）
+          </button>
+          <button id="btn-start-endless" class="btn-secondary btn-lg">
+            ⚡ 无限连胜挑战
+          </button>
+        </div>
+      </div>
+
+      <!-- 关卡选择条 -->
+      <div class="stage-selector">
+        <div class="selector-header">
+          <span>选择残局对手</span>
+          <span id="progress-summary" class="progress-summary">已通关 0 / 5</span>
+        </div>
+        <div id="stage-cards" class="stage-cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 对战主界面 ==================== -->
+    <section id="screen-battle" class="screen screen-battle">
+      <!-- 顶部战斗 HUD -->
+      <div class="battle-hud">
+        <!-- 我方状态 -->
+        <div class="fighter-hud fighter-player">
+          <div class="avatar-frame player-avatar">
+            <svg viewBox="0 0 64 64" class="mini-portrait">
+              <rect width="64" height="64" fill="#132232" />
+              <circle cx="32" cy="36" r="16" fill="#f3c6a5" />
+              <path d="M14 28 C14 14, 50 14, 50 28 Z" fill="#1d3557" />
+              <rect x="28" y="20" width="24" height="6" rx="3" fill="#00e5ff" />
+              <circle cx="26" cy="36" r="2.5" fill="#0f1923" />
+              <circle cx="38" cy="36" r="2.5" fill="#0f1923" />
+              <path d="M25 43 Q32 48 40 42" stroke="#0f1923" stroke-width="2.5" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="fighter-meta">
+            <div class="fighter-name-row">
+              <span class="fighter-name">拆包特工（你）</span>
+              <span id="player-streak-badge" class="mini-tag hidden">连胜 0</span>
+            </div>
+            <div id="player-hp-bar" class="hp-pips"></div>
+          </div>
+        </div>
+
+        <!-- 中央倒计时与进度 -->
+        <div class="center-timer-box">
+          <div id="stage-pill" class="stage-pill">STAGE 1 / 5</div>
+          <div id="timer-display" class="timer-display">12.00</div>
+          <div class="defuse-bar-wrap">
+            <div class="defuse-bar-label">
+              <span>爆能器拆除进度</span>
+              <span id="defuse-percent">0%</span>
+            </div>
+            <div class="defuse-track">
+              <div class="defuse-half-marker" title="50% 拆包锁定点"></div>
+              <div id="defuse-fill" class="defuse-fill" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 敌方状态 -->
+        <div class="fighter-hud fighter-enemy">
+          <div class="fighter-meta align-right">
+            <div class="fighter-name-row right">
+              <span id="enemy-rank-badge" class="mini-tag enemy-tag">黑铁 I</span>
+              <span id="enemy-name" class="fighter-name">暴躁黑铁哥</span>
+            </div>
+            <div id="enemy-hp-bar" class="hp-pips right"></div>
+          </div>
+          <div class="avatar-frame enemy-avatar" id="enemy-avatar-box">
+            <!-- 动态渲染敌方头像 -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央 2D 战术漫画舞台 -->
+      <div class="arena-stage" id="arena-stage">
+        <!-- 回合数与本回合读心线索提示 -->
+        <div class="arena-top-info">
+          <div id="round-counter" class="round-chip">第 1 / 6 回合</div>
+          <div id="enemy-intent-hint" class="intent-hint-pill">
+            <span class="hint-eye">👀 读心线索：</span>
+            <span id="tell-summary">正在观察敌方动静...</span>
+          </div>
+        </div>
+
+        <!-- 敌方心理独白漫画气泡 -->
+        <div id="enemy-bubble" class="thought-bubble enemy-bubble">
+          <div class="bubble-tag">敌方心理独白</div>
+          <div id="enemy-bubble-text" class="bubble-text">“他敢碰包我就直接冲出去秒了他！”</div>
+        </div>
+
+        <!-- 我方台词气泡 -->
+        <div id="player-bubble" class="thought-bubble player-bubble hidden">
+          <div id="player-bubble-text" class="bubble-text"></div>
+        </div>
+
+        <!-- 战场核心 SVG 舞台 -->
+        <div class="svg-arena-wrap">
+          <svg id="arena-svg" viewBox="0 0 900 330" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#152230" />
+                <stop offset="100%" stop-color="#0b121a" />
+              </linearGradient>
+              <radialGradient id="spikeGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.65" />
+                <stop offset="100%" stop-color="#00e5ff" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="spikeDangerGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff4655" stop-opacity="0.75" />
+                <stop offset="100%" stop-color="#ff4655" stop-opacity="0" />
+              </radialGradient>
+              <pattern id="hazardStripe" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="12" height="24" fill="#ffd60a" fill-opacity="0.22" />
+              </pattern>
+            </defs>
+
+            <!-- 地面与战术网格 -->
+            <rect x="0" y="0" width="900" height="330" fill="url(#floorGrad)" />
+            <g stroke="#24374b" stroke-width="1" opacity="0.6">
+              <line x1="0" y1="110" x2="900" y2="110" />
+              <line x1="0" y1="165" x2="900" y2="165" />
+              <line x1="0" y1="220" x2="900" y2="220" />
+              <line x1="0" y1="275" x2="900" y2="275" />
+              <line x1="150" y1="90" x2="100" y2="330" />
+              <line x1="300" y1="90" x2="275" y2="330" />
+              <line x1="450" y1="90" x2="450" y2="330" />
+              <line x1="600" y1="90" x2="625" y2="330" />
+              <line x1="750" y1="90" x2="800" y2="330" />
+            </g>
+
+            <!-- 包点黄黑警戒区 -->
+            <polygon points="270,295 310,165 590,165 630,295" fill="url(#hazardStripe)" stroke="#ffd60a" stroke-opacity="0.45" stroke-width="2" />
+            <text x="450" y="190" text-anchor="middle" fill="#ffd60a" fill-opacity="0.35" font-size="16" font-weight="900" letter-spacing="4">SITE A // SPIKE ZONE</text>
+
+            <!-- 远程背景墙体 -->
+            <rect x="0" y="0" width="900" height="92" fill="#0d1620" />
+            <line x1="0" y1="92" x2="900" y2="92" stroke="#ff4655" stroke-width="2" stroke-opacity="0.55" />
+
+            <!-- ===== 爆能器（Spike） ===== -->
+            <g id="svg-spike" transform="translate(450, 232)">
+              <ellipse id="spike-aura" cx="0" cy="8" rx="68" ry="26" fill="url(#spikeGlow)" class="spike-pulse" />
+              <ellipse cx="0" cy="18" rx="40" ry="12" fill="#070d14" opacity="0.7" />
+              <!-- 底座与几何主体 -->
+              <polygon points="-28,12 -20,-18 20,-18 28,12" fill="#1e2d3d" stroke="#00e5ff" stroke-width="2.5" />
+              <polygon points="-14,-18 0,-42 14,-18" fill="#2c3e50" stroke="#00e5ff" stroke-width="2.5" />
+              <circle id="spike-core" cx="0" cy="-6" r="10" fill="#00e5ff" />
+              <circle cx="0" cy="-6" r="4" fill="#ffffff" />
+              <!-- 拆包声波圈（平时隐藏） -->
+              <circle id="spike-sound-ring" cx="0" cy="-6" r="14" fill="none" stroke="#ffd60a" stroke-width="3" opacity="0" />
+            </g>
+
+            <!-- ===== 我方拆包特工 ===== -->
+            <g id="svg-player" transform="translate(310, 222)" class="actor-group">
+              <ellipse cx="0" cy="48" rx="34" ry="11" fill="#060b10" opacity="0.65" />
+              <!-- 拆包连接线（硬拆/假拆时亮起） -->
+              <path id="player-wire" d="M26,12 Q65,24 115,6" stroke="#00e5ff" stroke-width="3.5" stroke-dasharray="6 4" fill="none" opacity="0" />
+              <!-- 身体 -->
+              <rect x="-22" y="-4" width="44" height="44" rx="12" fill="#1d3557" stroke="#00e5ff" stroke-width="2.5" />
+              <rect x="-14" y="4" width="28" height="22" rx="4" fill="#132232" />
+              <!-- 头部 -->
+              <circle cx="0" cy="-28" r="24" fill="#f3c6a5" stroke="#0f1923" stroke-width="2.5" />
+              <!-- 鸭舌帽 -->
+              <path d="M-25,-32 C-25,-56 25,-56 25,-32 Z" fill="#1d3557" stroke="#0f1923" stroke-width="2.5" />
+              <rect x="4" y="-36" width="28" height="7" rx="3.5" fill="#00e5ff" stroke="#0f1923" stroke-width="2" />
+              <!-- 表情（自信微笑） -->
+              <circle cx="-7" cy="-26" r="3" fill="#0f1923" />
+              <circle cx="9" cy="-26" r="3" fill="#0f1923" />
+              <path id="player-mouth" d="M-6,-15 Q2,-9 11,-16" stroke="#0f1923" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <!-- 枪械（瞄准/反杀时亮起） -->
+              <g id="player-gun" transform="translate(18, 6)">
+                <rect x="0" y="-5" width="38" height="10" rx="3" fill="#2b3a4a" stroke="#ece8e1" stroke-width="1.5" />
+                <rect x="28" y="-3" width="16" height="5" fill="#00e5ff" />
+              </g>
+              <!-- 枪口火光 -->
+              <polygon id="player-muzzle" points="64,3 88,-7 78,4 92,12 64,10" fill="#ffd60a" opacity="0" />
+            </g>
+
+            <!-- ===== 敌方守包特工（在木箱后） ===== -->
+            <g id="svg-enemy" transform="translate(690, 214)" class="actor-group">
+              <ellipse cx="0" cy="54" rx="34" ry="11" fill="#060b10" opacity="0.65" />
+              <!-- 身体 -->
+              <rect id="enemy-body" x="-22" y="-2" width="44" height="46" rx="12" fill="#4a1c24" stroke="#ff4655" stroke-width="2.5" />
+              <!-- 头部 -->
+              <circle cx="0" cy="-28" r="24" fill="#f3c6a5" stroke="#0f1923" stroke-width="2.5" />
+              <!-- 头发/战术头盔 -->
+              <path id="enemy-hair" d="M-25,-34 C-22,-58 24,-58 25,-34 L20,-42 L8,-36 L-4,-44 L-18,-36 Z" fill="#2b1e1e" stroke="#0f1923" stroke-width="2" />
+              <!-- 耳机 -->
+              <rect x="20" y="-36" width="8" height="18" rx="4" fill="#ff4655" stroke="#0f1923" stroke-width="2" />
+              <!-- 眼睛与眉毛 -->
+              <circle cx="-9" cy="-26" r="3" fill="#0f1923" />
+              <circle cx="7" cy="-26" r="3" fill="#0f1923" />
+              <path id="enemy-brow-l" d="M-15,-34 L-4,-31" stroke="#0f1923" stroke-width="2.5" stroke-linecap="round" />
+              <path id="enemy-brow-r" d="M13,-34 L2,-31" stroke="#0f1923" stroke-width="2.5" stroke-linecap="round" />
+              <path id="enemy-mouth" d="M-7,-14 Q0,-17 7,-14" stroke="#0f1923" stroke-width="2.5" fill="none" stroke-linecap="round" />
+              <!-- 微表情元素：冷汗 / 问号 / 怒气 / 望远镜 -->
+              <path id="enemy-sweat" d="M18,-38 Q24,-30 18,-25 Q12,-30 18,-38 Z" fill="#00e5ff" opacity="0" />
+              <text id="enemy-sign" x="0" y="-62" text-anchor="middle" font-size="26" font-weight="900" fill="#ffd60a" opacity="0">?</text>
+              <!-- 敌方步枪 -->
+              <g id="enemy-gun" transform="translate(-54, 6)">
+                <rect x="0" y="-5" width="42" height="10" rx="3" fill="#232c35" stroke="#ff4655" stroke-width="1.5" />
+                <rect x="-10" y="-3" width="12" height="5" fill="#ff4655" />
+              </g>
+              <polygon id="enemy-muzzle" points="-66,3 -90,-7 -80,4 -94,12 -66,10" fill="#ff4655" opacity="0" />
+            </g>
+
+            <!-- ===== 战术木箱掩体（在敌方前方） ===== -->
+            <g id="svg-crate" transform="translate(615, 224)">
+              <polygon points="-44,44 -44,-28 24,-28 24,44" fill="#8b6542" stroke="#1e150e" stroke-width="3" />
+              <polygon points="-44,-28 -26,-44 42,-44 24,-28" fill="#a87d54" stroke="#1e150e" stroke-width="3" />
+              <polygon points="24,-28 42,-44 42,28 24,44" fill="#6b4b2e" stroke="#1e150e" stroke-width="3" />
+              <line x1="-44" y1="-28" x2="24" y2="44" stroke="#5a3e24" stroke-width="3" />
+              <line x1="24" y1="-28" x2="-44" y2="44" stroke="#5a3e24" stroke-width="3" />
+              <rect x="-32" y="-16" width="44" height="48" fill="none" stroke="#5a3e24" stroke-width="2.5" />
+            </g>
+
+            <!-- 子弹轨迹线 -->
+            <line id="bullet-tracer" x1="380" y1="226" x2="620" y2="220" stroke="#ffd60a" stroke-width="4" stroke-linecap="round" opacity="0" />
+          </svg>
+        </div>
+
+        <!-- 回合结算文字条（出牌后展示双方动作） -->
+        <div id="turn-log-bar" class="turn-log-bar">
+          观察敌方破绽，从下方选择你本回合的心理战术卡！
+        </div>
+      </div>
+
+      <!-- 底部 4 张战术手牌 -->
+      <div class="cards-dock" id="cards-dock">
+        <button class="tactic-card card-fake" data-action="fake">
+          <div class="card-hotkey">1</div>
+          <div class="card-icon">🎭</div>
+          <div class="card-title">假拆钓鱼</div>
+          <div class="card-sub">FAKE DEFUSE</div>
+          <div class="card-desc">克「冲出来打」→ 反杀 -1血</div>
+        </button>
+
+        <button class="tactic-card card-stick" data-action="stick">
+          <div class="card-hotkey">2</div>
+          <div class="card-icon">🔧</div>
+          <div class="card-title">埋头硬拆</div>
+          <div class="card-sub">STICK IT</div>
+          <div class="card-desc">克「苟着不动」→ 进度 +50%</div>
+        </button>
+
+        <button class="tactic-card card-peek" data-action="peek">
+          <div class="card-hotkey">3</div>
+          <div class="card-icon">👁️</div>
+          <div class="card-title">主动抓人</div>
+          <div class="card-sub">PEEK CATCH</div>
+          <div class="card-desc">克「探头偷看」→ 秒杀 -1血</div>
+        </button>
+
+        <button class="tactic-card card-flash" data-action="flash" id="card-flash-btn">
+          <div class="card-hotkey">4</div>
+          <div class="card-uses" id="flash-uses-badge">剩余 1 次</div>
+          <div class="card-icon">🔦</div>
+          <div class="card-title">瞬爆闪光</div>
+          <div class="card-sub">POP FLASH</div>
+          <div class="card-desc">免伤！露头直接致盲 -1血</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 回合/关卡结算弹窗 ==================== -->
+    <div id="modal-result" class="modal-backdrop hidden">
+      <div class="modal-card result-card">
+        <div id="result-badge" class="result-badge win">CLUTCH VICTORY</div>
+        <h2 id="result-title" class="result-title">残局大师！极限拆包成功</h2>
+        <p id="result-quote" class="result-quote">“0.01秒极限拆包！对面键盘已经砸碎了！”</p>
+
+        <div class="result-stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">本局称号</div>
+            <div id="stat-rank-title" class="stat-val accent">影帝级假拆王</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">读心成功率</div>
+            <div id="stat-accuracy" class="stat-val">83%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">剩余时间</div>
+            <div id="stat-time-left" class="stat-val">02.00s</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">获胜方式</div>
+            <div id="stat-win-type" class="stat-val">拆包完成</div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-next-stage" class="btn-primary">挑战下一位对手 ▶</button>
+          <button id="btn-retry-stage" class="btn-secondary">再来一局 ↻</button>
+          <button id="btn-back-menu" class="btn-ghost">返回选关</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. 克制关系图鉴弹窗 ==================== -->
+    <div id="modal-rules" class="modal-backdrop hidden">
+      <div class="modal-card rules-card">
+        <div class="modal-header">
+          <h3>📖 30 秒看懂《假拆大师》规则</h3>
+          <button id="btn-close-rules" class="close-x">✕</button>
+        </div>
+        <div class="rules-body">
+          <p class="rules-intro">
+            <strong>胜利条件（二选一）：</strong>在 6 回合（12 秒）内把爆能器拆到 <strong>100%</strong>，或把敌人血量打到 <strong>0</strong>！
+          </p>
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>你的出牌 \ 敌人动作</th>
+                <th>🔫 冲出来打</th>
+                <th>📦 苟着不动</th>
+                <th>👀 探头偷看</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>🎭 假拆钓鱼</strong></td>
+                <td class="cell-win">大胜！反杀敌方 -1血</td>
+                <td class="cell-lose">白演！浪费 2 秒</td>
+                <td class="cell-draw">平手，浪费 2 秒</td>
+              </tr>
+              <tr>
+                <td><strong>🔧 埋头硬拆</strong></td>
+                <td class="cell-lose">惨！被打断且 -1血</td>
+                <td class="cell-win">大胜！进度 +50%</td>
+                <td class="cell-lose">被发现！打断且 -1血</td>
+              </tr>
+              <tr>
+                <td><strong>👁️ 主动抓人</strong></td>
+                <td class="cell-draw">正面对枪！各 -1血</td>
+                <td class="cell-draw">抓空，吓出敌方冷汗</td>
+                <td class="cell-win">大胜！抓破绽 -1血</td>
+              </tr>
+              <tr>
+                <td><strong>🔦 瞬爆闪光</strong><br /><small>每局仅 1 次</small></td>
+                <td class="cell-win">闪瞎敌方！敌 -1血</td>
+                <td class="cell-win">震慑！安全拆 +50%</td>
+                <td class="cell-win">闪瞎敌方！敌 -1血</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="rules-tip">
+            💡 <strong>制胜秘诀：</strong>每回合出牌前，一定要看箱子后面敌人的<strong>心理独白气泡</strong>和<strong>小动作</strong>（枪管探出 / 缩头冷汗 / 探头偷看），大概率暴露他下一秒要干嘛！键盘按 <code>1 2 3 4</code> 也能快捷出牌。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="bosses.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
